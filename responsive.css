@@ -1,0 +1,45 @@
+/* ===== Justify Web: адаптивная вёрстка ===== */
+
+/* --- планшет: прячем правую панель --- */
+@media (max-width: 1180px) {
+  .app { grid-template-columns: var(--sb-w) minmax(0, 1fr) !important; }
+  .rightpanel { display: none !important; }
+}
+
+/* --- узкое окно: сайдбар в узкую рейку --- */
+@media (max-width: 920px) {
+  .app { --sb-w: 68px !important; }
+}
+
+/* --- телефон --- */
+@media (max-width: 700px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: 52px minmax(0, 1fr) 56px 58px !important;
+    padding: 0 !important; column-gap: 0 !important;
+  }
+  .sidebar {
+    grid-column: 1 !important; grid-row: 4 !important;
+    flex-direction: row !important; overflow-x: auto !important; overflow-y: hidden !important;
+    border-radius: 0 !important;
+  }
+  .main { grid-column: 1 !important; grid-row: 2 !important; border-radius: 0 !important; }
+  .playerbar { grid-column: 1 !important; grid-row: 3 !important; border-radius: 0 !important; }
+  .topbar { grid-column: 1 !important; grid-row: 1 !important; }
+  /* сетки карточек: не меньше двух колонок, по ширине */
+  .cards, .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important; }
+  /* текст волны компактнее */
+  .wl-cur { font-size: clamp(20px, 6vw, 30px) !important; }
+  /* крупные области нажатия */
+  .icon-btn { width: 40px !important; height: 40px !important; }
+  .lyr-line { font-size: 18px !important; }
+}
+
+/* --- устройства с тачем: крупнее цели нажатия --- */
+@media (pointer: coarse) {
+  .icon-btn { min-width: 38px; min-height: 38px; }
+  input[type='range'] { height: 24px; }
+}
+
+/* в вебе нет оконных кнопок и рамки окна — отступы компактнее */
+html body { overscroll-behavior: none; }

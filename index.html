@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' file: https: http: data: blob: justify-media:; media-src 'self' file: https: http: blob: data: justify-media:; connect-src 'self' https: http: blob: data: file: justify-media:; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Justify</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="recap.css">
+  <link rel="stylesheet" href="responsive.css">
+  <link rel="stylesheet" href="liquid-glass.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar" id="topbar"></header>
+    <nav class="sidebar panel" id="sidebar" aria-label="Моя медиатека"></nav>
+    <main class="main panel" id="main">
+      <div class="main-sticky" id="main-sticky"></div>
+      <div class="main-scroll" id="main-scroll"><div class="view" id="view"></div></div>
+    </main>
+    <aside class="rightpanel panel" id="rightpanel" aria-label="Боковая панель"></aside>
+    <footer class="playerbar" id="playerbar"></footer>
+  </div>
+  <div class="layer" id="layer"></div>
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <div class="tooltip" id="tooltip" role="tooltip"></div>
+  <script src="shim.js"></script>
+  <script src="vendor/hls.min.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/analysis.js"></script>
+  <script src="js/dj.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/eq.js"></script>
+  <script src="js/bg.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/panels.js"></script>
+  <script src="js/smart.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/wavevis.js"></script>
+  <script src="js/wave.js"></script>
+  <script src="js/setup.js"></script>
+  <script src="js/overlay.js"></script>
+  <script src="js/forza.js"></script>
+  <script src="js/perf.js"></script>
+  <script src="js/motion.js"></script>
+  <script src="js/discord.js"></script>
+  <script src="js/account.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/offline.js"></script>
+  <script src="js/friends.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/recap.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/lyricsx.js"></script>
+  <script src="js/updates.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

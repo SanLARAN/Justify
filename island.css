@@ -1,0 +1,124 @@
+/* «Островок» — чёлка в стиле MacBook. Чисто чёрная (#000), без рамки и тени: на OLED-экране
+   она сливается с верхним краем, а вогнутые «ушки» по бокам перетекают в край экрана.
+   Размер и скругления задаёт island.js — пружинами, кадр за кадром. */
+:root {
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, "Noto Sans", Arial, sans-serif;
+  --ac: #1ed760;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --pop: cubic-bezier(.3, 1.5, .55, 1);
+  --t2: rgba(235, 235, 245, .62);
+  --t3: rgba(235, 235, 245, .42);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+body { font: 13px/1.3 var(--font); color: #fff; -webkit-font-smoothing: antialiased; user-select: none; cursor: default; }
+
+.notch { position: absolute; top: 0; left: 0; width: 190px; height: 0; opacity: 0; --r: 0px; --e: 0px; will-change: width, height, left, opacity; }
+.notch .body { position: absolute; inset: 0; background: #000; border-radius: 0 0 var(--r) var(--r); overflow: hidden; contain: layout paint; }
+.notch.hover { cursor: pointer; }
+/* Вогнутые «ушки»: переход от верхнего края экрана к боковой стороне чёлки. */
+.ear { position: absolute; top: 0; width: calc(var(--e) + 1px); height: var(--e); pointer-events: none; }
+.ear.l { left: calc(-1 * var(--e)); background: radial-gradient(circle at 0 100%, transparent calc(var(--e) - .7px), #000 var(--e)); }
+.ear.r { right: calc(-1 * var(--e)); background: radial-gradient(circle at 100% 100%, transparent calc(var(--e) - .7px), #000 var(--e)); }
+.layers { position: absolute; inset: 0; }
+
+/* ---------- слои содержимого: перетекают друг в друга с размытием ---------- */
+.lay {
+  position: absolute; top: 0; display: flex; align-items: center;
+  transition: opacity .28s var(--ease), filter .34s var(--ease), transform .5s var(--ease);
+  transform-origin: 50% 0;
+}
+.lay.pre { opacity: 0; filter: blur(10px); transform: translateY(-8px) scale(.94); }
+.lay.out { opacity: 0; filter: blur(8px); transform: scale(1.03); transition-duration: .15s, .2s, .26s; transition-delay: 0s !important; pointer-events: none; }
+.reduced .lay, .reduced .lay.pre, .reduced .lay.out { filter: none; transform: none; transition: opacity .16s linear; }
+
+.cov { flex: none; position: relative; overflow: hidden; background: #1c1c1e; display: grid; place-items: center; color: #8e8e93; }
+.cov img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity .35s var(--ease), transform .6s var(--ease); }
+.cov img.ok { opacity: 1; transform: none; }
+.cov svg { width: 46%; height: 46%; }
+
+.meta { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.label { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; font-weight: 600; color: var(--t3); white-space: nowrap; letter-spacing: .1px; }
+.label svg { flex: none; width: 13px; height: 13px; color: var(--ac); }
+.label span { overflow: hidden; text-overflow: ellipsis; }
+.label b { font-weight: 600; color: rgba(235, 235, 245, .74); }
+.title { overflow: hidden; white-space: nowrap; font-weight: 650; letter-spacing: -.15px; }
+.title > span { display: inline-block; padding-right: 2px; }
+.title.marq { -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), transparent); }
+.title.marq > span { animation: marq var(--md, 8s) linear 1.4s infinite; }
+@keyframes marq { 0%, 12% { transform: translateX(0); } 50%, 62% { transform: translateX(var(--mx, 0)); } 100% { transform: translateX(0); } }
+.reduced .title.marq > span { animation: none; }
+.artist { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--t2); }
+
+/* Эквалайзер цвета обложки: живые уровни звука из плеера, а без них — мягкая анимация. */
+.side { flex: none; position: relative; display: grid; place-items: center; }
+.viz { display: flex; align-items: center; justify-content: center; gap: 3px; height: 100%; transition: opacity .3s, transform .4s var(--ease); }
+.viz i { display: block; width: 3.5px; height: 100%; border-radius: 3px; background: var(--ac); transform: scaleY(.16); transform-origin: 50% 50%; will-change: transform; }
+.viz.auto i { animation: vz 1s ease-in-out infinite alternate; }
+.viz.auto i:nth-child(1) { animation-duration: .72s; }
+.viz.auto i:nth-child(2) { animation-duration: .5s; animation-delay: -.2s; }
+.viz.auto i:nth-child(3) { animation-duration: .86s; animation-delay: -.4s; }
+.viz.auto i:nth-child(4) { animation-duration: .6s; animation-delay: -.1s; }
+.viz.auto i:nth-child(5) { animation-duration: .78s; animation-delay: -.3s; }
+@keyframes vz { 0% { transform: scaleY(.22); } 40% { transform: scaleY(.8); } 70% { transform: scaleY(.42); } 100% { transform: scaleY(.95); } }
+.lay:not(.playing) .viz i { animation: none !important; transform: scaleY(.16) !important; transition: transform .4s var(--ease); }
+.reduced .viz.auto i { animation: none; transform: scaleY(.6); }
+.side .pz { position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; color: #fff; opacity: 0; transform: scale(.5); transition: opacity .25s, transform .45s var(--pop); }
+.lay:not(.playing) .side .pz { opacity: .92; transform: none; }
+.lay:not(.playing) .side .viz { opacity: 0; transform: scale(.6); }
+
+/* Пауза ↔ слушать: треугольник перетекает в две полосы. */
+.pp path { transition: d .34s var(--ease); }
+.pp .a { d: path("M7 4.6 L11.6 7.3 L11.6 16.7 L7 19.4 Z"); }
+.pp .b { d: path("M11.6 7.3 L19.4 12 L19.4 12 L11.6 16.7 Z"); }
+.playing .pp .a { d: path("M6.2 5 L10.2 5 L10.2 19 L6.2 19 Z"); }
+.playing .pp .b { d: path("M13.8 5 L17.8 5 L17.8 19 L13.8 19 Z"); }
+
+/* ---------- компактный вид: пауза / продолжение ---------- */
+.lay-cmp { padding: 0 16px 0 10px; gap: 11px; }
+.lay-cmp .cov { width: 28px; height: 28px; border-radius: 8px; }
+.lay-cmp .ct { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.lay-cmp .st { flex: none; font-weight: 650; font-size: 13.5px; }
+.lay-cmp .tt { overflow: hidden; text-overflow: ellipsis; color: var(--t2); font-size: 13px; }
+.lay-cmp .side { width: 28px; height: 18px; }
+.lay-cmp .viz { gap: 2.5px; }
+.lay-cmp .viz i { width: 3px; }
+
+/* ---------- развёрнутый вид: смена трека ---------- */
+.lay-exp { padding: 0 26px 0 20px; gap: 15px; }
+.lay-exp .cov { width: 68px; height: 68px; border-radius: 16px; }
+.lay-exp .meta { gap: 1px; }
+.lay-exp .label { margin-bottom: 3px; }
+.lay-exp .title { font-size: 17.5px; }
+.lay-exp .artist { font-size: 14px; }
+.lay-exp .side { width: 34px; height: 24px; }
+
+/* ---------- вид с кнопками: при наведении ---------- */
+.lay-ctl { flex-direction: column; align-items: stretch; padding: 20px 26px 14px; gap: 12px; }
+.lay-ctl .row { display: flex; align-items: center; gap: 15px; min-width: 0; }
+.lay-ctl .cov { width: 64px; height: 64px; border-radius: 15px; }
+.lay-ctl .title { font-size: 16.5px; }
+.lay-ctl .artist { font-size: 13.5px; }
+.lay-ctl .side { width: 34px; height: 24px; }
+.lay-ctl .bar { display: flex; align-items: center; gap: 10px; font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--t3); }
+.lay-ctl .bar span { flex: none; min-width: 36px; }
+.lay-ctl .bar span:last-child { text-align: right; }
+.trk { flex: 1; position: relative; height: 18px; cursor: pointer; display: flex; align-items: center; }
+.trk b { position: relative; display: block; width: 100%; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .2); overflow: hidden; transition: height .25s var(--ease); }
+.trk i { display: block; height: 100%; width: 100%; border-radius: inherit; background: rgba(255, 255, 255, .92); transform-origin: 0 50%; transform: scaleX(0); }
+.trk:hover b, .trk.drag b { height: 9px; border-radius: 5px; }
+.lay-ctl .btns { display: flex; justify-content: center; align-items: center; gap: 22px; margin-top: -2px; }
+.btn { width: 42px; height: 38px; border: 0; padding: 0; border-radius: 19px; background: transparent; color: #fff; display: grid; place-items: center; cursor: pointer; transition: background .18s, transform .3s var(--pop), opacity .18s, color .2s; }
+.btn:hover { background: rgba(255, 255, 255, .1); }
+.btn:active { transform: scale(.84); transition-duration: .08s; }
+.btn:disabled { opacity: .28; pointer-events: none; }
+.btn svg { width: 25px; height: 25px; fill: currentColor; }
+.btn.big { width: 52px; height: 46px; border-radius: 23px; }
+.btn.big svg { width: 32px; height: 32px; }
+.btn.sm { width: 36px; height: 34px; color: var(--t2); }
+.btn.sm svg { width: 20px; height: 20px; }
+.btn.sm:hover { color: #fff; }
+.btn.like.on { color: var(--ac); }
+.btn.like.on svg { animation: heart .45s var(--pop); }
+@keyframes heart { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: none; } }
+.reduced .btn, .reduced .btn.like.on svg { transition: none; animation: none; }
